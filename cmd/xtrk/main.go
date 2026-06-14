@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/urfave/cli/v2"
+	"github.com/spf13/cobra"
 
 	"xtrk/internal/commands"
 	"xtrk/internal/storage"
@@ -11,14 +11,15 @@ import (
 
 func main() {
 	storage := storage.New("expenses.json")
-	app := &cli.App{
-		Name:  "xtrk",
-		Usage: "Expense tracker for couples",
-		Commands: []*cli.Command{
-			commands.Add(storage),
-		},
+
+	rootCmd := &cobra.Command{
+		Use:   "xtrk",
+		Short: "Expense tracker for couples",
 	}
-	if err := app.Run(os.Args); err != nil {
+
+	rootCmd.AddCommand(commands.AddCmd(storage))
+
+	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
 	}
 }
