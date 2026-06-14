@@ -1,6 +1,14 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
+
+func GenerateID() string {
+	return uuid.New().String()[:8]
+}
 
 type Config struct {
 	DefaultSplit map[string]float64 `json:"default_split"`
