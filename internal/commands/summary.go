@@ -2,6 +2,8 @@ package commands
 
 import (
 	"fmt"
+	"sort"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -26,15 +28,29 @@ func SummaryCmd(storage *storage.Storage) *cobra.Command {
 
 			totals := make(map[string]float64)
 			for _, exp := range data.Expenses {
-				if len(exp.Date) >= 7 && exp.Date[:7] == month {
+				if strings.HasPrefix(exp.Date, month) {
 					totals[exp.Category] += exp.Amount
 				}
 			}
 
 			out := cmd.OutOrStdout()
 			fmt.Fprintf(out, "Summary for %s:\n", month)
+
+			if len(totals) == 0 {
+				fmt.Fprintln(out, "  No expenses found for this month.")
+				return nil
+			}
+
+			// Sort categories for deterministic output
+			var categories []string
+			for cat := range totals {
+				categories = append(categories, cat)
+			}
+			sort.Strings(categories)
+
 			var total float64
-			for cat, amt := range totals {
+			for _, cat := range categories {
+				amt := totals[cat]
 				fmt.Fprintf(out, "  %s: %.2f\n", cat, amt)
 				total += amt
 			}
