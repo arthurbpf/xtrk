@@ -87,6 +87,19 @@ xtrk list --category food --month 2026-06
 - Config stored in `~/.xtrk/config.json` pointing to data file
 - No conflict resolution — last write wins (acceptable for 2 users)
 
+## Shell Autocomplete
+
+```bash
+xtrk completion bash > /etc/bash_completion.d/xtrk
+xtrk completion zsh > /usr/local/share/zsh/site-functions/_xtrk
+xtrk completion fish > ~/.config/fish/completions/xtrk.fish
+```
+
+- Flags autocomplete from command definitions
+- Categories autocomplete from previously-used categories in `expenses.json`
+- People names autocomplete from `config.people`
+- Split override values autocomplete from people names
+
 ## Future Considerations (Out of Scope for v1)
 
 - Multi-device sync with conflict detection
