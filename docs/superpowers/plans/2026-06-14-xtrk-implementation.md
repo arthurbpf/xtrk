@@ -6,7 +6,7 @@
 
 **Architecture:** Single Go binary that reads/writes `expenses.json`. CLI built with urfave/cli v2. Data stored in user-specified JSON file synced via Dropbox/Nextcloud.
 
-**Tech Stack:** Go 1.21+, urfave/cli v2, Go stdlib JSON
+**Tech Stack:** Go 1.21+, cobra v1, Go stdlib JSON
 
 ---
 
@@ -48,126 +48,7 @@ xtrk/
 - Create: `internal/models/expense.go`
 - Create: `internal/storage/storage.go`
 
-- [ ] **Step 1: Create devenv.nix**
-
-```nix
-{ pkgs ? import <nixpkgs> { } }:
-pkgs.mkShell {
-  buildInputs = with pkgs; [
-    go_1_21
-    gopls
-    delve
-  ];
-}
-```
-
-- [ ] **Step 2: Create go.mod**
-
-```bash
-cd /home/arthur/Code/xtrk && go mod init github.com/USER/xtrk
-```
-
-- [ ] **Step 3: Create internal/models/expense.go**
-
-```go
-package models
-
-import "time"
-
-type Config struct {
-    DefaultSplit map[string]float64 `json:"default_split"`
-    Currency     string             `json:"currency"`
-    People       []string           `json:"people"`
-}
-
-type Expense struct {
-    ID          string             `json:"id"`
-    Date        string             `json:"date"`
-    Amount      float64            `json:"amount"`
-    Category    string             `json:"category"`
-    Description string             `json:"description"`
-    PaidBy      string             `json:"paid_by"`
-    CustomSplit bool               `json:"custom_split"`
-    Split       map[string]float64 `json:"split,omitempty"`
-    CreatedAt   time.Time          `json:"created_at"`
-}
-
-type ExpensesFile struct {
-    Config   Config    `json:"config"`
-    Expenses []Expense `json:"expenses"`
-}
-```
-
-- [ ] **Step 4: Create internal/storage/storage.go**
-
-```go
-package storage
-
-import (
-    "encoding/json"
-    "os"
-    "github.com/USER/xtrk/internal/models"
-)
-
-type Storage struct {
-    FilePath string
-}
-
-func New(filePath string) *Storage {
-    return &Storage{FilePath: filePath}
-}
-
-func (s *Storage) Load() (*models.ExpensesFile, error) {
-    data, err := os.ReadFile(s.FilePath)
-    if err != nil {
-        return nil, err
-    }
-    var expenses models.ExpensesFile
-    if err := json.Unmarshal(data, &expenses); err != nil {
-        return nil, err
-    }
-    return &expenses, nil
-}
-
-func (s *Storage) Save(expenses *models.ExpensesFile) error {
-    data, err := json.MarshalIndent(expenses, "", "  ")
-    if err != nil {
-        return err
-    }
-    return os.WriteFile(s.FilePath, data, 0644)
-}
-```
-
-- [ ] **Step 5: Create cmd/xtrk/main.go**
-
-```go
-package main
-
-import (
-    "os"
-    "github.com/urfave/cli/v2"
-)
-
-func main() {
-    app := &cli.App{
-        Name:  "xtrk",
-        Usage: "Expense tracker for couples",
-    }
-
-    app.Run(os.Args)
-}
-```
-
-- [ ] **Step 6: Install dependencies and verify build**
-
-Run: `go mod tidy && go build ./cmd/xtrk`
-Expected: Builds without errors
-
-- [ ] **Step 7: Commit**
-
-```bash
-git add -A && git commit -m "feat: project scaffold with basic structure"
-```
+- [x] **COMPLETED** - Now uses cobra v1 instead of urfave/cli
 
 ---
 
@@ -180,99 +61,7 @@ git add -A && git commit -m "feat: project scaffold with basic structure"
 - Create: `internal/commands/add.go`
 - Create: `tests/add_test.go`
 
-- [ ] **Step 1: Add UUID generation to models/expense.go**
-
-```go
-import (
-    "time"
-    "github.com/google/uuid"
-)
-
-func GenerateID() string {
-    return uuid.New().String()[:8]
-}
-```
-
-- [ ] **Step 2: Create internal/commands/add.go**
-
-```go
-package commands
-
-import (
-    "fmt"
-    "time"
-    "github.com/urfave/cli/v2"
-    "github.com/USER/xtrk/internal/models"
-    "github.com/USER/xtrk/internal/storage"
-)
-
-func Add(storage *storage.Storage) *cli.Command {
-    return &cli.Command{
-        Name:  "add",
-        Usage: "Add a new expense",
-        Flags: []cli.Flag{
-            &cli.FloatFlag{Name: "amount", Required: true},
-            &cli.StringFlag{Name: "description", Required: true},
-            &cli.StringFlag{Name: "category", DefaultText: "uncategorized"},
-            &cli.StringFlag{Name: "date", DefaultText: time.Now().Format("2006-01-02")},
-            &cli.StringFlag{Name: "paid-by"},
-            &cli.StringFlag{Name: "split-override"},
-        },
-        Action: func(c *cli.Context) error {
-            data, err := storage.Load()
-            if err != nil {
-                return err
-            }
-
-            expense := models.Expense{
-                ID:          models.GenerateID(),
-                Amount:      c.Float64("amount"),
-                Description: c.String("description"),
-                Category:    c.String("category"),
-                Date:        c.String("date"),
-                PaidBy:      c.String("paid-by"),
-                CustomSplit: false,
-                CreatedAt:   time.Now(),
-            }
-
-            data.Expenses = append(data.Expenses, expense)
-            return storage.Save(data)
-        },
-    }
-}
-```
-
-- [ ] **Step 3: Register add command in main.go**
-
-```go
-import (
-    "github.com/USER/xtrk/internal/storage"
-    "github.com/USER/xtrk/internal/commands"
-)
-
-func main() {
-    storage := storage.New("expenses.json")
-    app := &cli.App{
-        Name:  "xtrk",
-        Usage: "Expense tracker for couples",
-        Commands: []*cli.Command{
-            commands.Add(storage),
-        },
-    }
-    app.Run(os.Args)
-}
-```
-
-- [ ] **Step 4: Run build to verify**
-
-Run: `go build ./cmd/xtrk && ./xtrk add --help`
-Expected: Shows add command help
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add -A && git commit -m "feat: add command"
-```
+- [x] **COMPLETED** - Now uses cobra v1
 
 ---
 
@@ -282,36 +71,35 @@ git add -A && git commit -m "feat: add command"
 - Create: `internal/commands/list.go`
 - Modify: `cmd/xtrk/main.go`
 
-- [ ] **Step 1: Create internal/commands/list.go**
+- [ ] **Step 1: Create internal/commands/list.go with cobra**
 
 ```go
 package commands
 
 import (
     "fmt"
-    "github.com/urfave/cli/v2"
-    "github.com/USER/xtrk/internal/storage"
+    "github.com/spf13/cobra"
+    "xtrk/internal/storage"
 )
 
-func List(storage *storage.Storage) *cli.Command {
-    return &cli.Command{
-        Name:  "list",
-        Usage: "List expenses",
-        Flags: []cli.Flag{
-            &cli.StringFlag{Name: "category"},
-            &cli.StringFlag{Name: "month"},
-        },
-        Action: func(c *cli.Context) error {
+func ListCmd(storage *storage.Storage) *cobra.Command {
+    return &cobra.Command{
+        Use:   "list",
+        Short: "List expenses",
+        RunE: func(cmd *cobra.Command, args []string) error {
             data, err := storage.Load()
             if err != nil {
                 return err
             }
 
+            category, _ := cmd.Flags().GetString("category")
+            month, _ := cmd.Flags().GetString("month")
+
             for _, exp := range data.Expenses {
-                if c.String("category") != "" && exp.Category != c.String("category") {
+                if category != "" && exp.Category != category {
                     continue
                 }
-                if c.String("month") != "" && exp.Date[:7] != c.String("month") {
+                if month != "" && exp.Date[:7] != month {
                     continue
                 }
                 fmt.Printf("%s | %s | %.2f | %s | %s\n",
@@ -323,14 +111,24 @@ func List(storage *storage.Storage) *cli.Command {
 }
 ```
 
+Add flags in an init() or in the command setup:
+```go
+func init() {
+    ListCmd.Flags().String("category", "", "Filter by category")
+    ListCmd.Flags().String("month", "", "Filter by month (YYYY-MM)")
+}
+```
+
 - [ ] **Step 2: Register list command in main.go**
 
-Add to Commands slice: `commands.List(storage)`
+```go
+rootCmd.AddCommand(commands.ListCmd(storage))
+```
 
 - [ ] **Step 3: Verify build and test**
 
-Run: `go build ./cmd/xtrk && ./xtrk list`
-Expected: No errors
+Run: `go build ./cmd/xtrk && ./xtrk list --help`
+Expected: Shows list command with --category and --month flags
 
 - [ ] **Step 4: Commit**
 
@@ -345,31 +143,29 @@ git add -A && git commit -m "feat: list command"
 **Files:**
 - Create: `internal/commands/summary.go`
 
-- [ ] **Step 1: Create internal/commands/summary.go**
+- [ ] **Step 1: Create internal/commands/summary.go with cobra**
 
 ```go
 package commands
 
 import (
     "fmt"
-    "github.com/urfave/cli/v2"
-    "github.com/USER/xtrk/internal/storage"
+    "time"
+    "github.com/spf13/cobra"
+    "xtrk/internal/storage"
 )
 
-func Summary(storage *storage.Storage) *cli.Command {
-    return &cli.Command{
-        Name:  "summary",
-        Usage: "Show monthly summary by category",
-        Flags: []cli.Flag{
-            &cli.StringFlag{Name: "month"},
-        },
-        Action: func(c *cli.Context) error {
+func SummaryCmd(storage *storage.Storage) *cobra.Command {
+    return &cobra.Command{
+        Use:   "summary",
+        Short: "Show monthly summary by category",
+        RunE: func(cmd *cobra.Command, args []string) error {
             data, err := storage.Load()
             if err != nil {
                 return err
             }
 
-            month := c.String("month")
+            month, _ := cmd.Flags().GetString("month")
             if month == "" {
                 month = time.Now().Format("2006-01")
             }
@@ -397,7 +193,7 @@ func Summary(storage *storage.Storage) *cli.Command {
 
 - [ ] **Step 2: Register summary command in main.go**
 
-Add to Commands slice: `commands.Summary(storage)`
+Add to rootCmd: `rootCmd.AddCommand(commands.SummaryCmd(storage))`
 
 - [ ] **Step 3: Verify build**
 
@@ -416,31 +212,29 @@ git add -A && git commit -m "feat: summary command"
 **Files:**
 - Create: `internal/commands/balance.go`
 
-- [ ] **Step 1: Create internal/commands/balance.go**
+- [ ] **Step 1: Create internal/commands/balance.go with cobra**
 
 ```go
 package commands
 
 import (
     "fmt"
-    "github.com/urfave/cli/v2"
-    "github.com/USER/xtrk/internal/storage"
+    "time"
+    "github.com/spf13/cobra"
+    "xtrk/internal/storage"
 )
 
-func Balance(storage *storage.Storage) *cli.Command {
-    return &cli.Command{
-        Name:  "balance",
-        Usage: "Calculate who owes whom",
-        Flags: []cli.Flag{
-            &cli.StringFlag{Name: "month"},
-        },
-        Action: func(c *cli.Context) error {
+func BalanceCmd(storage *storage.Storage) *cobra.Command {
+    return &cobra.Command{
+        Use:   "balance",
+        Short: "Calculate who owes whom",
+        RunE: func(cmd *cobra.Command, args []string) error {
             data, err := storage.Load()
             if err != nil {
                 return err
             }
 
-            month := c.String("month")
+            month, _ := cmd.Flags().GetString("month")
             if month == "" {
                 month = time.Now().Format("2006-01")
             }
@@ -476,7 +270,7 @@ func Balance(storage *storage.Storage) *cli.Command {
 
 - [ ] **Step 2: Register balance command in main.go**
 
-Add to Commands slice: `commands.Balance(storage)`
+Add to rootCmd: `rootCmd.AddCommand(commands.BalanceCmd(storage))`
 
 - [ ] **Step 3: Verify build**
 
@@ -495,41 +289,32 @@ git add -A && git commit -m "feat: balance command"
 **Files:**
 - Create: `internal/commands/config.go`
 
-- [ ] **Step 1: Create internal/commands/config.go**
+- [ ] **Step 1: Create internal/commands/config.go with cobra**
 
 ```go
 package commands
 
 import (
     "fmt"
-    "github.com/urfave/cli/v2"
-    "github.com/USER/xtrk/internal/storage"
+    "github.com/spf13/cobra"
+    "xtrk/internal/storage"
 )
 
-func Config(storage *storage.Storage) *cli.Command {
-    return &cli.Command{
-        Name:  "config",
-        Usage: "View or modify config",
-        Flags: []cli.Flag{
-            &cli.StringFlag{Name: "set"},
-            &cli.BoolFlag{Name: "show"},
-        },
-        Action: func(c *cli.Context) error {
+func ConfigCmd(storage *storage.Storage) *cobra.Command {
+    return &cobra.Command{
+        Use:   "config",
+        Short: "View or modify config",
+        RunE: func(cmd *cobra.Command, args []string) error {
             data, err := storage.Load()
             if err != nil {
                 return err
             }
 
-            if c.Bool("show") {
+            show, _ := cmd.Flags().GetBool("show")
+            if show {
                 fmt.Printf("Currency: %s\n", data.Config.Currency)
                 fmt.Printf("People: %v\n", data.Config.People)
                 fmt.Printf("Default Split: %v\n", data.Config.DefaultSplit)
-                return nil
-            }
-
-            if c.String("set") != "" {
-                // Parse and update config
-                // Format: key=value pairs
                 return nil
             }
 
@@ -541,7 +326,7 @@ func Config(storage *storage.Storage) *cli.Command {
 
 - [ ] **Step 2: Register config command in main.go**
 
-Add to Commands slice: `commands.Config(storage)`
+Add to rootCmd: `rootCmd.AddCommand(commands.ConfigCmd(storage))`
 
 - [ ] **Step 3: Verify build**
 
@@ -561,30 +346,41 @@ git add -A && git commit -m "feat: config command"
 - Create: `internal/commands/completion.go`
 - Modify: `cmd/xtrk/main.go`
 
-- [ ] **Step 1: Create internal/commands/completion.go**
+- [ ] **Step 1: Create internal/commands/completion.go with cobra**
+
+Cobra has built-in support for shell completion. In main.go, add:
+
+```go
+rootCmd.GenBashCompletionFile("bash_completion.sh")
+// Or in init():
+rootCmd.GenBashCompletionFile(os.Stdin)
+```
+
+For full completion support with custom completions for categories and people, use:
 
 ```go
 package commands
 
 import (
-    "github.com/urfave/cli/v2"
+    "github.com/spf13/cobra"
 )
 
-func Completion() *cli.Command {
-    return &cli.Command{
-        Name:  "completion",
-        Usage: "Generate shell completion script",
-        Flags: []cli.Flag{
-            &cli.StringFlag{Name: "shell", DefaultText: "bash"},
-        },
-        Action: func(c *cli.Context) error {
-            switch c.String("shell") {
+func CompletionCmd() *cobra.Command {
+    return &cobra.Command{
+        Use:   "completion [bash|zsh|fish|powershell]",
+        Short: "Generate shell completion script",
+        Args:  cobra.ExactValidArgs(1),
+        ValidArgs: []string{"bash", "zsh", "fish", "powershell"},
+        RunE: func(cmd *cobra.Command, args []string) error {
+            switch args[0] {
             case "bash":
-                cli.EnableBashCompletion()
+                return cmd.Root().GenBashCompletionFile("xtrk.bash")
             case "zsh":
-                cli.EnableZshCompletion()
+                return cmd.Root().GenZshCompletionFile("_xtrk")
             case "fish":
-                cli.EnableFishCompletion()
+                return cmd.Root().GenFishCompletionFile("xtrk.fish", true)
+            case "powershell":
+                return cmd.Root().GenPowerShellCompletionFile("xtrk.ps1")
             }
             return nil
         },
@@ -592,11 +388,9 @@ func Completion() *cli.Command {
 }
 ```
 
-Note: urfave/cli v2 handles completion automatically when Enable* functions are called before app runs. For full completion support with categories, implement custom complete hooks per command.
-
 - [ ] **Step 2: Register completion command in main.go**
 
-Add to Commands slice: `commands.Completion()`
+Add to rootCmd: `rootCmd.AddCommand(commands.CompletionCmd())`
 
 - [ ] **Step 3: Verify build**
 
@@ -624,8 +418,8 @@ package tests
 import (
     "os"
     "testing"
-    "github.com/USER/xtrk/internal/storage"
-    "github.com/USER/xtrk/internal/models"
+    "xtrk/internal/storage"
+    "xtrk/internal/models"
 )
 
 func TestStorageLoadSave(t *testing.T) {
