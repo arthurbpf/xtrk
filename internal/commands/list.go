@@ -2,9 +2,11 @@ package commands
 
 import (
 	"fmt"
+	"sort"
 
 	"github.com/spf13/cobra"
 
+	"xtrk/internal/models"
 	"xtrk/internal/storage"
 )
 
@@ -21,6 +23,8 @@ func ListCmd(storage *storage.Storage) *cobra.Command {
 			category, _ := cmd.Flags().GetString("category")
 			month, _ := cmd.Flags().GetString("month")
 
+			// Filter expenses
+			var filtered []models.Expense
 			for _, exp := range data.Expenses {
 				if category != "" && exp.Category != category {
 					continue
@@ -28,7 +32,22 @@ func ListCmd(storage *storage.Storage) *cobra.Command {
 				if month != "" && len(exp.Date) >= 7 && exp.Date[:7] != month {
 					continue
 				}
-				fmt.Printf("%s | %s | %.2f | %s | %s\n",
+				filtered = append(filtered, exp)
+			}
+
+			// Sort by date descending (newest first)
+			sort.Slice(filtered, func(i, j int) bool {
+				return filtered[i].Date > filtered[j].Date
+			})
+
+			out := cmd.OutOrStdout()
+			if len(filtered) == 0 {
+				fmt.Fprintln(out, "No expenses found.")
+				return nil
+			}
+
+			for _, exp := range filtered {
+				fmt.Fprintf(out, "%s | %s | %.2f | %s | %s\n",
 					exp.Date, exp.Category, exp.Amount, exp.Description, exp.PaidBy)
 			}
 			return nil
