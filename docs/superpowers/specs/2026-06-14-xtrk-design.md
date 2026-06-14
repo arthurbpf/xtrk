@@ -70,6 +70,7 @@ xtrk list --category food --month 2026-06
 - **Sync:** File lives in Dropbox/Nextcloud shared folder; no locking
 - **CLI:** urfave/cli or cobra
 - **JSON:** Go stdlib `encoding/json`
+- **Dev Environment:** `devenv.nix` for Go tooling (go, gopls, delve, etc.)
 
 ## Commands
 
