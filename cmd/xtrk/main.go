@@ -20,6 +20,7 @@ func main() {
 	rootCmd.AddCommand(commands.AddCmd(storage))
 	rootCmd.AddCommand(commands.ListCmd(storage))
 	rootCmd.AddCommand(commands.SummaryCmd(storage))
+	rootCmd.AddCommand(commands.BalanceCmd(storage))
 
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
