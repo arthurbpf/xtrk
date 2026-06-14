@@ -1,6 +1,6 @@
 module xtrk
 
-go 1.26.3
+go 1.21
 
 require github.com/urfave/cli/v2 v2.27.7
 
