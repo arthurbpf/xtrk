@@ -15,8 +15,8 @@ func TestStorageLoadSave(t *testing.T) {
 
 	data := &models.ExpensesFile{
 		Config: models.Config{
-			Currency: "EUR",
-			People:   []string{"arthur", "girlfriend"},
+			Currency:     "EUR",
+			People:       []string{"arthur", "girlfriend"},
 			DefaultSplit: map[string]float64{"arthur": 0.65, "girlfriend": 0.35},
 		},
 		Expenses: []models.Expense{},
@@ -46,8 +46,8 @@ func TestStorageAddExpense(t *testing.T) {
 
 	data := &models.ExpensesFile{
 		Config: models.Config{
-			Currency: "EUR",
-			People:   []string{"arthur", "girlfriend"},
+			Currency:     "EUR",
+			People:       []string{"arthur", "girlfriend"},
 			DefaultSplit: map[string]float64{"arthur": 0.65, "girlfriend": 0.35},
 		},
 		Expenses: []models.Expense{},

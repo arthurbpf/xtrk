@@ -1,10 +1,26 @@
-{
-  pkgs,
-  config,
-  ...
-}: {
+{pkgs, ...}: {
   languages.go.enable = true;
-  languages.go.version = "1.21";
-  languages.go.delve.enable = true;
-  languages.go.lsp.enable = true;
+
+  packages = with pkgs; [
+    git
+    gotools
+  ];
+
+  git-hooks = {
+    enable = true;
+    hooks = {
+      go-fmt = {
+        enable = true;
+        entry = "gofmt -w";
+        files = "\\.go$";
+        pass_filenames = true;
+      };
+      go-vet = {
+        enable = true;
+        entry = "go vet ./...";
+        files = "\\.go$";
+        pass_filenames = false;
+      };
+    };
+  };
 }
